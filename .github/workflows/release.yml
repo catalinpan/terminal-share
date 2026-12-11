@@ -13,6 +13,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # The latest patch release of this Go version: go.mod's `go` line is only the
+  # minimum, and older patch releases fail govulncheck. Change both together.
+  GO_VERSION: "1.26.x"
+
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
@@ -30,7 +35,8 @@ jobs:
           fetch-depth: 0 # the changelog needs the history
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: ${{ env.GO_VERSION }}
+          check-latest: true
       - uses: goreleaser/goreleaser-action@v6
         with:
           version: "~> v2"

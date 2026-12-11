@@ -20,10 +20,12 @@ func (s *syncBuf) Write(p []byte) (int, error) {
 	return s.b.Write(p)
 }
 
+// String returns what was written, without the meta-key mode sequence that
+// macOS's /bin/sh (bash 3.2) prints before every prompt with TERM=xterm.
 func (s *syncBuf) String() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.b.String()
+	return strings.ReplaceAll(s.b.String(), "\x1b[?1034h", "")
 }
 
 func startSh(t *testing.T, tr *syncBuf) *Hub {

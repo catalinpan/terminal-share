@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -102,7 +103,11 @@ func TestTerminalRun(t *testing.T) {
 	}
 	// Typed commands run in the user's shell, not the sandbox (which is why
 	// they need approval by default): a file outside the folder is readable.
-	h.fails("run", map[string]any{"command": "cat " + h.secret}, "Permission denied")
+	denied := "Permission denied" // Landlock: EACCES
+	if runtime.GOOS == "darwin" {
+		denied = "Operation not permitted" // Seatbelt: EPERM
+	}
+	h.fails("run", map[string]any{"command": "cat " + h.secret}, denied)
 	h.ok("terminal_run", map[string]any{"command": "cat " + h.secret}, "TOP SECRET")
 	// Shell syntax is never typed without approval, even in groups mode.
 	res0 := h.callAsync("terminal_run", map[string]any{"command": "echo $PS1"})
