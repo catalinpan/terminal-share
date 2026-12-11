@@ -1,5 +1,8 @@
 # terminal-share
 
+> [!WARNING]
+> terminal-share connections are unencrypted. This tool was designed for localhost usage, when the AI agent runs in a container on the same host.
+
 Shares a folder and a terminal with an AI agent over MCP. The agent runs only the commands that the granted permission groups allow.
 
 ```console
@@ -83,3 +86,7 @@ Details and caveats: [docs/security.md](docs/security.md).
 ## License
 
 MIT
+
+## AI-generated code
+
+This code has been generated using AI.
