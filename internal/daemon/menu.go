@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/terminal-share/terminal-share/internal/termhub"
+	"github.com/catalinpan/terminal-share/internal/termhub"
 )
 
 // A menu asks the user about one request in the shared terminal, in the

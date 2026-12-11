@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/terminal-share/terminal-share/internal/config"
+	"github.com/catalinpan/terminal-share/internal/config"
 )
 
 func TestTakeConfigFlag(t *testing.T) {

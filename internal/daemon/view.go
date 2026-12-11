@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/terminal-share/terminal-share/internal/proto"
-	"github.com/terminal-share/terminal-share/internal/termhub"
+	"github.com/catalinpan/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/termhub"
 )
 
 // What the Agent does is shown in the shared terminal: its commands as if typed

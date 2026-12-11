@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/terminal-share/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/proto"
 )
 
 // The always-on server, as a per-user service: a systemd user unit on Linux,

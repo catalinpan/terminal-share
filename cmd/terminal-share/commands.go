@@ -15,11 +15,11 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/terminal-share/terminal-share/groups"
-	"github.com/terminal-share/terminal-share/internal/config"
-	"github.com/terminal-share/terminal-share/internal/daemon"
-	"github.com/terminal-share/terminal-share/internal/proto"
-	"github.com/terminal-share/terminal-share/internal/sandbox"
+	"github.com/catalinpan/terminal-share/groups"
+	"github.com/catalinpan/terminal-share/internal/config"
+	"github.com/catalinpan/terminal-share/internal/daemon"
+	"github.com/catalinpan/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/sandbox"
 )
 
 // --- output helpers ---

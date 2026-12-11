@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/terminal-share/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/proto"
 )
 
 // prompter answers approval requests interactively in `log` and

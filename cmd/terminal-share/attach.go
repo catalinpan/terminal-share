@@ -12,8 +12,8 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/terminal-share/terminal-share/internal/config"
-	"github.com/terminal-share/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/config"
+	"github.com/catalinpan/terminal-share/internal/proto"
 )
 
 // cmdAttach reattaches this terminal to a shared terminal, like screen -r.

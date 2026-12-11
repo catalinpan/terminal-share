@@ -16,10 +16,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/terminal-share/terminal-share/internal/policy"
-	"github.com/terminal-share/terminal-share/internal/proto"
-	"github.com/terminal-share/terminal-share/internal/sandbox"
-	"github.com/terminal-share/terminal-share/internal/termhub"
+	"github.com/catalinpan/terminal-share/internal/policy"
+	"github.com/catalinpan/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/sandbox"
+	"github.com/catalinpan/terminal-share/internal/termhub"
 )
 
 // Session is one active share.

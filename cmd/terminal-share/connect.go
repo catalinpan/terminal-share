@@ -13,7 +13,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/terminal-share/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/proto"
 )
 
 const connectHelp = `  <command>       type into the shared terminal (approval may be required)

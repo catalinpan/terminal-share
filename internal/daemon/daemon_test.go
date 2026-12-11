@@ -16,9 +16,9 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/terminal-share/terminal-share/internal/config"
-	"github.com/terminal-share/terminal-share/internal/proto"
-	"github.com/terminal-share/terminal-share/internal/sandbox"
+	"github.com/catalinpan/terminal-share/internal/config"
+	"github.com/catalinpan/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/sandbox"
 )
 
 func TestMain(m *testing.M) {

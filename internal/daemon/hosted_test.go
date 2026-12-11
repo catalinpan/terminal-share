@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/terminal-share/terminal-share/internal/proto"
-	"github.com/terminal-share/terminal-share/internal/termhub"
+	"github.com/catalinpan/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/termhub"
 )
 
 func TestHostedTerminal(t *testing.T) {

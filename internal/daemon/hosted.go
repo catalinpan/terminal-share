@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/terminal-share/terminal-share/internal/proto"
-	"github.com/terminal-share/terminal-share/internal/termhub"
+	"github.com/catalinpan/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/termhub"
 )
 
 // hosted is a share whose shell the server runs, like a screen session: it

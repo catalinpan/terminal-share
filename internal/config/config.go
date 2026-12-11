@@ -29,8 +29,8 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/terminal-share/terminal-share/groups"
-	"github.com/terminal-share/terminal-share/internal/policy"
+	"github.com/catalinpan/terminal-share/groups"
+	"github.com/catalinpan/terminal-share/internal/policy"
 )
 
 //go:embed default.toml

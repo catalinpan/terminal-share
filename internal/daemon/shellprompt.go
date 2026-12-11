@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/terminal-share/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/proto"
 )
 
 // The prompt of a shared terminal is marked (prompt_marker, e.g. "⇄ shared")

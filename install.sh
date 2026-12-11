@@ -1,7 +1,7 @@
 #!/bin/sh
 # Install terminal-share from a GitHub release (Linux and macOS).
 #
-#   curl -fsSL https://raw.githubusercontent.com/terminal-share/terminal-share/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/catalinpan/terminal-share/main/install.sh | sh
 #
 # Downloads the binary for this OS and CPU, checks it against the release's
 # checksums.txt, and installs it.
@@ -13,7 +13,7 @@
 #   BASE_URL=https://.. download from a mirror holding the release files
 set -eu
 
-REPO="terminal-share/terminal-share"
+REPO="catalinpan/terminal-share"
 
 fail() { echo "install.sh: $*" >&2; exit 1; }
 command -v curl >/dev/null 2>&1 || fail "curl is required"

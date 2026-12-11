@@ -30,7 +30,7 @@ user@host:~/work/my-app ⇄ shared · F1 help$ █
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/terminal-share/terminal-share/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/catalinpan/terminal-share/main/install.sh | sh
 ```
 
 Installs the single binary to `/usr/local/bin` (or `~/.local/bin`) after checking its checksum.
@@ -38,7 +38,7 @@ Installs the single binary to `/usr/local/bin` (or `~/.local/bin`) after checkin
 Or download the binary from the latest release yourself:
 
 ```bash
-curl -fsSLo terminal-share "https://github.com/terminal-share/terminal-share/releases/latest/download/terminal-share_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+curl -fsSLo terminal-share "https://github.com/catalinpan/terminal-share/releases/latest/download/terminal-share_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
 chmod +x terminal-share && sudo mv terminal-share /usr/local/bin/
 ```
 

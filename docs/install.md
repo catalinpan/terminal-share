@@ -9,7 +9,7 @@ Releases hold one binary per platform, `terminal-share_{linux,darwin}_{amd64,arm
 Picks the binary for this machine, verifies its checksum, and installs it to `/usr/local/bin` if writable, otherwise `~/.local/bin`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/terminal-share/terminal-share/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/catalinpan/terminal-share/main/install.sh | sh
 ```
 
 - **A specific release:** `curl -fsSL …/install.sh | VERSION=v0.1.0 sh`
@@ -20,7 +20,7 @@ curl -fsSL https://raw.githubusercontent.com/terminal-share/terminal-share/main/
 The latest release, for this OS and CPU:
 
 ```bash
-curl -fsSLo terminal-share "https://github.com/terminal-share/terminal-share/releases/latest/download/terminal-share_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+curl -fsSLo terminal-share "https://github.com/catalinpan/terminal-share/releases/latest/download/terminal-share_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
 chmod +x terminal-share && sudo mv terminal-share /usr/local/bin/
 ```
 
@@ -36,7 +36,7 @@ Upgrade by running the same command again. Remove by deleting the binary (and `t
 ## Other ways
 
 - **From source** (Go 1.26+): `make install-user` (to `~/.local/bin`) or `sudo make install` (also creates `/etc/terminal-share/config.toml` and `conf.d/`).
-- **Provenance:** `gh attestation verify terminal-share_linux_amd64 --repo terminal-share/terminal-share` checks that a binary was built by this repository's release workflow.
+- **Provenance:** `gh attestation verify terminal-share_linux_amd64 --repo catalinpan/terminal-share` checks that a binary was built by this repository's release workflow.
 
 ## Always-on server
 

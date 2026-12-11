@@ -10,8 +10,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/terminal-share/terminal-share/internal/policy"
-	"github.com/terminal-share/terminal-share/internal/termhub"
+	"github.com/catalinpan/terminal-share/internal/policy"
+	"github.com/catalinpan/terminal-share/internal/termhub"
 )
 
 // Tools that work in the shared terminal itself: reading what it shows, and

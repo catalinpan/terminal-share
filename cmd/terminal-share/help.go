@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/terminal-share/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/proto"
 )
 
 // helpTopic is one page of the built-in help (F1 in a shared terminal).

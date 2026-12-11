@@ -1,4 +1,4 @@
-module github.com/terminal-share/terminal-share
+module github.com/catalinpan/terminal-share
 
 go 1.26.0
 

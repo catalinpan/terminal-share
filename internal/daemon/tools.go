@@ -19,10 +19,10 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/terminal-share/terminal-share/internal/policy"
-	"github.com/terminal-share/terminal-share/internal/proto"
-	"github.com/terminal-share/terminal-share/internal/sandbox"
-	"github.com/terminal-share/terminal-share/internal/termhub"
+	"github.com/catalinpan/terminal-share/internal/policy"
+	"github.com/catalinpan/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/sandbox"
+	"github.com/catalinpan/terminal-share/internal/termhub"
 )
 
 const instructions = `terminal-share: access to a shared terminal and folder on another machine, granted by its owner through a link.

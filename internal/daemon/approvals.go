@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/terminal-share/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/proto"
 )
 
 // An approval is a command no granted group allows, waiting for the user.

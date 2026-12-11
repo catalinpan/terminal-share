@@ -16,7 +16,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/terminal-share/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/proto"
 )
 
 type conn struct {

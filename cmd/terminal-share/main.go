@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/terminal-share/terminal-share/internal/config"
-	"github.com/terminal-share/terminal-share/internal/sandbox"
+	"github.com/catalinpan/terminal-share/internal/config"
+	"github.com/catalinpan/terminal-share/internal/sandbox"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".

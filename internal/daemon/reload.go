@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/terminal-share/terminal-share/internal/config"
-	"github.com/terminal-share/terminal-share/internal/proto"
+	"github.com/catalinpan/terminal-share/internal/config"
+	"github.com/catalinpan/terminal-share/internal/proto"
 )
 
 // Live configuration: every share remembers which configuration files it
