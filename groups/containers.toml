@@ -1,0 +1,113 @@
+# terminal-share built-in group: containers
+#
+# Docker, Podman and nerdctl: inspect, start, stop, compose. crictl and ctr
+# (Kubernetes node runtimes): inspect only.
+#
+#   terminal-share share -g containers
+#
+# Container daemons run as root, so even reading reaches outside the shared
+# folder. `inspect` and `compose config` print the containers' environment
+# variables, which may hold secrets. `compose up` starts what the compose
+# file describes, including its volumes and privileges: read it first.
+#
+# crictl and ctr manage the containers of a Kubernetes node behind the
+# kubelet's back; changing them breaks the cluster, so they only look here.
+#
+# Rootless Podman and nerdctl keep their containers under your home
+# directory; they work best typed into the shared terminal (terminal_run).
+# In the sandbox they need the paths below and may still be refused by your
+# kernel's user namespace settings.
+
+[groups.containers]
+description = "Containers: docker, podman, nerdctl (inspect, start/stop, compose); crictl, ctr (inspect)"
+reaches_outside = true
+allow = [
+  # --- docker ---
+  "docker ps", "docker images", "docker logs", "docker inspect", "docker top",
+  "docker stats --no-stream", "docker port", "docker diff", "docker history",
+  "docker version", "docker info", "docker system df",
+  "docker container ls", "docker image ls", "docker network ls", "docker network inspect",
+  "docker volume ls", "docker volume inspect",
+  "docker start", "docker stop", "docker restart",
+  "docker compose ps", "docker compose logs", "docker compose config", "docker compose ls",
+  "docker compose top", "docker compose images", "docker compose up", "docker compose down",
+  "docker compose build", "docker compose restart", "docker compose stop",
+  "docker compose start", "docker compose pull", "docker compose exec",
+  "docker-compose ps", "docker-compose logs", "docker-compose config", "docker-compose top",
+  "docker-compose images", "docker-compose up", "docker-compose down", "docker-compose build",
+  "docker-compose restart", "docker-compose stop", "docker-compose start",
+  "docker-compose pull", "docker-compose exec",
+  # --- podman ---
+  "podman ps", "podman images", "podman logs", "podman inspect", "podman top",
+  "podman stats --no-stream", "podman port", "podman diff", "podman history",
+  "podman version", "podman info", "podman system df", "podman pod ps", "podman pod inspect",
+  "podman container ls", "podman image ls", "podman network ls", "podman network inspect",
+  "podman volume ls", "podman volume inspect",
+  "podman start", "podman stop", "podman restart",
+  "podman compose ps", "podman compose logs", "podman compose config",
+  "podman compose up", "podman compose down", "podman compose build",
+  "podman compose restart", "podman compose stop", "podman compose start",
+  "podman compose pull", "podman compose exec",
+  "podman-compose ps", "podman-compose logs", "podman-compose config",
+  "podman-compose up", "podman-compose down", "podman-compose build",
+  "podman-compose restart", "podman-compose stop", "podman-compose start",
+  "podman-compose pull", "podman-compose exec",
+  # --- nerdctl (containerd) ---
+  "nerdctl ps", "nerdctl images", "nerdctl logs", "nerdctl inspect", "nerdctl top",
+  "nerdctl stats --no-stream", "nerdctl port", "nerdctl history",
+  "nerdctl version", "nerdctl info", "nerdctl system df",
+  "nerdctl container ls", "nerdctl image ls", "nerdctl network ls", "nerdctl network inspect",
+  "nerdctl volume ls", "nerdctl volume inspect", "nerdctl namespace ls",
+  "nerdctl start", "nerdctl stop", "nerdctl restart",
+  "nerdctl compose ps", "nerdctl compose logs", "nerdctl compose config",
+  "nerdctl compose top", "nerdctl compose images", "nerdctl compose up",
+  "nerdctl compose down", "nerdctl compose build", "nerdctl compose restart",
+  "nerdctl compose stop", "nerdctl compose start", "nerdctl compose pull",
+  "nerdctl compose exec",
+  # --- crictl (CRI: containerd, CRI-O): inspect only ---
+  "crictl ps", "crictl pods", "crictl images", "crictl img", "crictl inspect",
+  "crictl inspectp", "crictl inspecti", "crictl logs", "crictl stats", "crictl statsp",
+  "crictl info", "crictl version", "crictl imagefsinfo",
+  # --- ctr (containerd): inspect only ---
+  "ctr version", "ctr namespaces ls", "ctr namespaces list", "ctr ns ls",
+  "ctr containers ls", "ctr containers list", "ctr containers info",
+  "ctr c ls", "ctr c info",
+  "ctr tasks ls", "ctr tasks list", "ctr tasks ps", "ctr tasks metrics",
+  "ctr t ls", "ctr t ps", "ctr t metrics",
+  "ctr images ls", "ctr images list", "ctr i ls",
+  "ctr snapshots ls", "ctr leases ls", "ctr plugins ls", "ctr events",
+  "ctr -n * containers ls", "ctr -n * containers info", "ctr -n * c ls", "ctr -n * c info",
+  "ctr -n * tasks ls", "ctr -n * tasks ps", "ctr -n * t ls", "ctr -n * t ps",
+  "ctr -n * images ls", "ctr -n * i ls",
+]
+# Only the local daemons, and no privileged containers.
+deny = [
+  "docker ... --privileged", "docker ... -H*", "docker ... --host*", "docker ... --context*",
+  "podman ... --privileged", "podman ... --url*", "podman ... --connection*",
+  "podman ... --remote*", "podman -c*", "podman -r",
+  "nerdctl ... --privileged", "nerdctl ... -H*", "nerdctl ... --host*",
+  "nerdctl ... --address*", "nerdctl -a*",
+  "crictl -r*", "crictl --runtime-endpoint*", "crictl -i*", "crictl --image-endpoint*",
+  "ctr -a*", "ctr --address*",
+]
+env = [
+  "DOCKER_HOST", "DOCKER_CONTEXT", "COMPOSE_PROJECT_NAME", "COMPOSE_FILE",
+  "CONTAINER_HOST", "CONTAINER_CONNECTION",
+  "CONTAINERD_ADDRESS", "CONTAINERD_NAMESPACE",
+  "CONTAINER_RUNTIME_ENDPOINT", "IMAGE_SERVICE_ENDPOINT",
+]
+read_paths = ["~/.config/containers", "~/.config/nerdctl"]
+write_paths = [
+  "~/.local/share/containers", "$XDG_RUNTIME_DIR/containers", "$XDG_RUNTIME_DIR/libpod",
+  "~/.local/share/nerdctl",
+]
+unix_sockets = [
+  # docker
+  "/var/run/docker.sock", "/run/docker.sock",
+  "$XDG_RUNTIME_DIR/docker.sock", "~/.docker/run/docker.sock",
+  # podman
+  "$XDG_RUNTIME_DIR/podman/podman.sock", "/run/podman/podman.sock",
+  # containerd (nerdctl, ctr, crictl) and CRI-O (crictl)
+  "/run/containerd/containerd.sock", "$XDG_RUNTIME_DIR/containerd-rootless/api.sock",
+  "/run/crio/crio.sock", "/var/run/cri-dockerd.sock",
+]

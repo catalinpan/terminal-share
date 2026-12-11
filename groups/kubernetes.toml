@@ -1,0 +1,60 @@
+# terminal-share built-in group: kubernetes
+#
+# Read a cluster with kubectl and Helm without asking; change it (apply,
+# delete, scale, rollout, exec, port-forward...) only with your approval each
+# time. Uses your kubeconfig and credentials.
+#
+#   terminal-share share -g kubernetes
+#
+# kubectl commands start with the verb (`kubectl get pods -n web`, not
+# `kubectl -n web get pods`): a pattern can then tell reading from writing.
+# Credential plugins (aws eks get-token, gke-gcloud-auth-plugin) need their
+# own config and usually work only typed into the shared terminal.
+#
+# Anything that names a secret is refused, even with approval: an argument
+# containing "secret" (secrets, secret/x, pods,secrets) is enough. Pods or
+# names that contain the word are caught too; read those yourself. helm get
+# values / get all are not allowed: values hold secrets.
+
+[groups.kubernetes]
+description = "Kubernetes and Helm: get, describe, logs, events, top; changes (apply, scale, rollout, exec...) ask"
+reaches_outside = true
+env = [
+  "KUBECONFIG", "HELM_NAMESPACE", "HELM_KUBECONTEXT",
+]
+read_paths = [
+  "~/.kube", "~/.config/helm", "~/.cache/helm",
+]
+set_env = { KUBECONFIG = "~/.kube/config" }
+connect_ports = [443, 6443]
+allow = [
+  # --- kubectl: read ---
+  "kubectl get", "kubectl describe", "kubectl logs", "kubectl top", "kubectl events",
+  "kubectl explain", "kubectl api-resources", "kubectl api-versions", "kubectl version",
+  "kubectl cluster-info $", "kubectl auth can-i", "kubectl auth whoami",
+  "kubectl rollout status", "kubectl rollout history",
+  "kubectl config current-context", "kubectl config get-contexts",
+  "kubectl config get-clusters", "kubectl config view",
+  # --- helm: read (no values: they hold secrets) ---
+  "helm list", "helm ls", "helm status", "helm history", "helm version",
+  "helm get manifest", "helm get notes", "helm get hooks", "helm get metadata",
+  "helm template", "helm lint", "helm show", "helm search", "helm repo list",
+  "helm dependency list",
+]
+ask_allow = [
+  # --- kubectl: changes, each asks ---
+  "kubectl apply", "kubectl create", "kubectl delete", "kubectl patch", "kubectl replace",
+  "kubectl scale", "kubectl autoscale", "kubectl rollout restart", "kubectl rollout undo",
+  "kubectl rollout pause", "kubectl rollout resume", "kubectl annotate", "kubectl label",
+  "kubectl set", "kubectl cordon", "kubectl uncordon", "kubectl drain",
+  "kubectl exec", "kubectl cp", "kubectl port-forward", "kubectl debug",
+]
+deny = [
+  # --- kubectl: read ---
+  "kubectl ... *secret*", "kubectl ... --raw*", "kubectl ... --as*",
+  "kubectl ... --token*",
+  # --- helm: read (no values: they hold secrets) ---
+  # --post-renderer runs a program; --output-dir writes files anywhere
+  "helm ... --post-renderer*", "helm ... --output-dir*",
+  "helm ... --kube-as*", "helm ... --kube-token*",
+]

@@ -1,0 +1,43 @@
+# terminal-share built-in group: terraform
+#
+# Terraform and OpenTofu: init, validate, plan, show. Never apply, import or
+# change state.
+#
+#   terminal-share share -g terraform
+#
+# `plan` runs the providers and any `external` data sources the folder
+# defines, so like make it can run code from the folder. It reads your cloud
+# credentials (read_paths below) to talk to the provider APIs.
+
+[groups.terraform]
+description = "Terraform/OpenTofu: init, validate, plan, show (never apply or change state)"
+reaches_outside = true
+allow = [
+  "terraform init", "terraform validate", "terraform plan", "terraform show",
+  "terraform fmt -check", "terraform state list", "terraform state show",
+  "terraform output", "terraform providers", "terraform version", "terraform graph",
+  "tofu init", "tofu validate", "tofu plan", "tofu show",
+  "tofu fmt -check", "tofu state list", "tofu state show",
+  "tofu output", "tofu providers", "tofu version", "tofu graph",
+]
+# Flags are Go flags: -json, --json and -json=true are the same.
+deny = [
+  # init must not move state to another backend
+  "terraform ... -*migrate-state*", "terraform ... -*force-copy*",
+  "tofu ... -*migrate-state*", "tofu ... -*force-copy*",
+  # these print sensitive values in clear
+  "terraform output ... -*json*", "terraform output ... -*raw*",
+  "terraform show ... -*json*",
+  "tofu output ... -*json*", "tofu output ... -*raw*", "tofu show ... -*json*",
+]
+env = [
+  "TF_WORKSPACE", "TF_DATA_DIR",
+  "AWS_PROFILE", "AWS_REGION", "AWS_DEFAULT_REGION", "AWS_ACCESS_KEY_ID",
+  "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN",
+  "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_PROJECT", "CLOUDSDK_CORE_PROJECT",
+  "ARM_SUBSCRIPTION_ID", "ARM_TENANT_ID", "ARM_CLIENT_ID", "ARM_USE_CLI",
+]
+set_env = { TF_PLUGIN_CACHE_DIR = "~/.terraform.d/plugin-cache" }
+read_paths = ["~/.terraform.d", "~/.terraformrc", "~/.aws", "~/.config/gcloud", "~/.azure"]
+write_paths = ["~/.terraform.d/plugin-cache"]
+connect_ports = [443]

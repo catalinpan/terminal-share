@@ -1,0 +1,14 @@
+Drop-in files for terminal-share. Every *.toml file here is read in
+alphabetical order after /etc/terminal-share/config.toml, and before the
+user's own ~/.config/terminal-share/config.toml and conf.d/*.toml.
+
+The built-in groups (`terminal-share groups`) need no file here. A file may
+add groups, or redefine one: a later [groups.NAME] replaces it as a whole.
+
+Example of your own, /etc/terminal-share/conf.d/50-kubectl-read.toml:
+
+  [groups.kubectl-read]
+  description = "Read-only kubectl"
+  allow = ["kubectl get", "kubectl describe", "kubectl logs"]
+  set_env = { KUBECONFIG = "~/.kube/config" }
+  read_paths = ["~/.kube"]

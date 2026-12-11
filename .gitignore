@@ -1,0 +1,31 @@
+# Build output
+/bin/
+/dist/
+/terminal-share
+/mcp-client
+*.test
+*.exe
+
+# Test and profiling output
+*.out
+coverage.*
+*.prof
+perf.data*
+*.pcap
+
+# Local configuration (docs/testing.md: cp local-test/config.toml my-config.toml)
+/my-config.toml
+*.local.toml
+.env
+.env.*
+
+# Go workspace files are per developer
+go.work
+go.work.sum
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store

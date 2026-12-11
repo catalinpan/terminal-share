@@ -1,0 +1,66 @@
+# terminal-share built-in group: toolchains
+#
+# Build, test and run projects: Go, Node.js and Python (the built-in go,
+# node and python groups), Rust, Java, Ruby, PHP, .NET, C and C++.
+#
+#   terminal-share share -g dev,toolchains
+#
+# Build tools run code from the folder (build scripts, tests, plugins): what
+# they can touch is limited by the sandbox, not by these patterns. Caches
+# under your home directory are shared so builds don't download everything
+# again. If a toolchain lives under your home (~/.cargo/bin, sdkman, rbenv),
+# add its bin directory to sandbox.path.
+
+[groups.toolchains]
+description = "Build and test: Go, Node.js, Python, Rust, Java, Ruby, PHP, .NET, C/C++ (builds run arbitrary code)"
+include = ["go", "node", "python"]
+env = [
+  "CARGO_HOME", "RUSTUP_HOME", "RUSTFLAGS", "CARGO_TARGET_DIR", "RUST_BACKTRACE",
+  "RUST_LOG", "JAVA_HOME", "MAVEN_OPTS", "GRADLE_OPTS", "GRADLE_USER_HOME",
+  "JAVA_TOOL_OPTIONS", "GEM_HOME", "GEM_PATH", "BUNDLE_PATH", "BUNDLE_GEMFILE",
+  "RAILS_ENV", "RACK_ENV", "COMPOSER_HOME", "APP_ENV", "DOTNET_ROOT", "NUGET_PACKAGES",
+  "ASPNETCORE_ENVIRONMENT", "DOTNET_ENVIRONMENT", "CC", "CXX", "CFLAGS", "CXXFLAGS",
+  "CPPFLAGS", "LDFLAGS", "PKG_CONFIG_PATH", "CCACHE_DIR",
+]
+read_paths = [
+  "~/.rustup", "~/.cargo/bin", "~/.cargo/config.toml", "~/.m2", "~/.gem",
+  "~/.local/share/gem", "~/.config/composer",
+]
+write_paths = [
+  "~/.cargo/registry", "~/.cargo/git", "~/.m2/repository", "~/.gradle/caches",
+  "~/.gradle/wrapper", "~/.bundle", "~/.cache/bundle", "~/.cache/composer",
+  "~/.nuget/packages", "~/.cache/ccache",
+]
+connect_ports = [443]
+allow = [
+  # --- rust ---
+  "cargo build", "cargo test", "cargo check", "cargo clippy", "cargo fmt", "cargo run",
+  "cargo doc", "cargo tree", "cargo metadata", "cargo bench", "cargo fetch",
+  "cargo --version", "cargo version", "rustc", "rustfmt", "rustup show",
+  # --- java ---
+  "mvn", "./mvnw", "gradle", "./gradlew", "java", "javac", "jar", "javap",
+  # --- ruby ---
+  "ruby", "bundle", "bundler", "rake", "rspec", "rubocop",
+  "gem list", "gem env", "gem which", "gem contents",
+  # --- php ---
+  "php", "composer", "phpunit", "./vendor/bin/phpunit", "./vendor/bin/phpstan",
+  "./vendor/bin/php-cs-fixer", "./vendor/bin/pest",
+  # --- .NET ---
+  "dotnet build", "dotnet test", "dotnet run", "dotnet restore", "dotnet format",
+  "dotnet list", "dotnet --info", "dotnet --version", "dotnet --list-sdks",
+  # --- C and C++ ---
+  "cc", "c++", "gcc", "g++", "clang", "clang++", "cpp",
+  "cmake", "ctest", "meson", "ninja", "pkg-config",
+  "nm", "objdump", "readelf", "size", "addr2line", "c++filt",
+  "valgrind", "clang-format", "clang-tidy",
+]
+
+# Shared caches and settings (a variable set in your terminal wins).
+[groups.toolchains.set_env]
+CARGO_HOME = "~/.cargo"
+RUSTUP_HOME = "~/.rustup"
+GRADLE_USER_HOME = "~/.gradle"
+COMPOSER_HOME = "~/.config/composer"
+COMPOSER_CACHE_DIR = "~/.cache/composer"
+DOTNET_CLI_TELEMETRY_OPTOUT = "1"
+NUGET_PACKAGES = "~/.nuget/packages"

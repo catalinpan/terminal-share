@@ -1,0 +1,262 @@
+# terminal-share built-in group: debug
+#
+# Look around a machine without changing it: files and disks, permissions,
+# processes, network, logs, services, hardware and installed packages, plus
+# shell-base (list, read, search, curl).
+#
+#   terminal-share share -g debug
+#
+# Commands this group allows are also typed into the shared terminal without
+# a question (terminal_control = "groups"), where they run unsandboxed in your
+# shell or an ssh session, often as root on a server. So the group also
+# refuses the options of its commands that write files, run other programs or
+# change the system (sort -o, tar -x, ip addr add, iptables -F, sysctl -w...).
+#
+# Most tools are meant for the shared terminal (terminal_run). In the local
+# sandbox (run), /proc only shows the command itself, so ps, lsof, ss -p and
+# lscpu see little there: /proc of your other processes holds their
+# environment variables.
+
+[groups.debug]
+description = "Debug a machine, read only: files, permissions, processes, network, logs, services, hardware, packages"
+reaches_outside = true
+include = ["shell-base"]
+read_paths = ["/var/log", "/run/log/journal", "/run/systemd"]
+unix_sockets = [
+  "/run/systemd/private", "/run/dbus/system_bus_socket",
+  "$XDG_RUNTIME_DIR/systemd/private", "$XDG_RUNTIME_DIR/bus",
+]
+set_env = { HOMEBREW_NO_AUTO_UPDATE = "1" }
+allow = [
+  # --- files: disk space, mounts, open files, archives ---
+  "findmnt", "lsblk", "lsof", "fuser",
+  "mount $", "mount -l $",
+  # archive listings
+  "tar -t", "tar -tf", "tar -tvf", "tar -tzf", "tar -tzvf", "tar -tvzf",
+  "tar -tjf", "tar -tjvf", "tar -tJf", "tar -tJvf", "tar --list",
+  "tar t*",  # old style: tar tzf x.tar.gz
+  "unzip -l", "unzip -Z", "zipinfo", "7z l", "7za l", "7zz l",
+  # filesystems and disks (mostly root)
+  "tune2fs -l * $", "dumpe2fs -h * $", "xfs_info",
+  "smartctl -a", "smartctl -H", "smartctl -i", "smartctl -x", "smartctl --scan",
+  "smartctl -l",
+  # macOS
+  "diskutil list", "diskutil info", "diskutil apfs list",
+  # --- permissions: owners, ACLs, attributes, SELinux, users ---
+  "namei", "getfacl", "lsattr", "getfattr", "getcap",
+  "getenforce", "sestatus", "matchpathcon", "aa-status",
+  "ausearch", "aureport", "sealert -a", "sealert -l",
+  "getent passwd", "getent group", "getent initgroups", "getent netgroup",
+  "who", "w", "users", "last", "lastlog",
+  "faillock $", "faillock --user * $",
+  "capsh --print $", "capsh --decode=* $",
+  # macOS
+  "dscl . -read", "dscl . -list", "xattr", "csrutil status",
+  "spctl --status", "spctl --assess", "spctl -a",
+  "codesign -d*", "codesign --display", "codesign -v*", "codesign --verify",
+  # --- processes: CPU, memory, I/O, limits ---
+  "ps", "pgrep", "pidof", "pstree", "pmap", "pwdx", "ipcs", "lsof",
+  "free", "vmstat", "iostat", "mpstat", "pidstat", "sar",
+  "top -b", "top -bn*", "top -n * -b",
+  "systemd-cgtop -b", "systemd-cgtop --batch", "systemd-cgls",
+  "prlimit $", "prlimit --pid * $", "prlimit -p * $",
+  "chrt -p * $", "taskset -p * $", "taskset -cp * $", "ionice -p * $",
+  "uptime", "nproc",
+  # macOS
+  "top -l", "vm_stat",
+  # --- network: connectivity, DNS, routes, sockets, firewall, TLS ---
+  "ping", "ping6", "traceroute", "traceroute6", "tracepath", "mtr",
+  "dig", "host", "nslookup", "drill", "delv", "whois",
+  "getent hosts", "getent ahosts", "getent ahostsv4", "getent ahostsv6",
+  "getent services", "getent protocols", "getent networks",
+  "resolvectl $", "resolvectl status", "resolvectl query", "resolvectl statistics",
+  "resolvectl dns $", "resolvectl dns * $", "resolvectl domain $", "resolvectl domain * $",
+  # ip: an object alone (`ip a`, `ip -br link`) or with show/list/get. `ip
+  # link s` would be `set`, so abbreviated verbs are not allowed.
+  "ip * $", "ip -* * $", "ip -* -* * $", "ip -* -* -* * $",
+  "ip * show", "ip * list", "ip * lst", "ip * get",
+  "ip -* * show", "ip -* * list", "ip -* * lst", "ip -* * get",
+  "ip -* -* * show", "ip -* -* * list", "ip -* -* * get",
+  "ss", "netstat",
+  "arp $", "arp -n", "arp -a", "arp -an", "arp -na",
+  "ethtool * $", "ethtool -i", "ethtool -S", "ethtool -k", "ethtool -g",
+  "ethtool -a", "ethtool -c", "ethtool -l", "ethtool -T", "ethtool -m",
+  "ethtool --driver", "ethtool --statistics", "ethtool --show-*",
+  "nmcli $", "nmcli general $", "nmcli general status", "nmcli device $",
+  "nmcli device status", "nmcli device show", "nmcli connection $",
+  "nmcli connection show", "nmcli d $", "nmcli d status", "nmcli d show",
+  "nmcli c $", "nmcli c show",
+  "openssl s_client", "openssl x509", "openssl verify", "openssl crl",
+  "openssl version",
+  "nc",
+  # firewall rules (mostly root)
+  "nft list", "iptables -L", "iptables -S", "iptables -nL", "iptables -nvL",
+  "iptables -t * -L", "iptables -t * -S", "iptables -t * -nvL", "iptables-save $",
+  "ip6tables -L", "ip6tables -S", "ip6tables -nvL", "ip6tables-save $",
+  "firewall-cmd --state", "firewall-cmd --list-*", "firewall-cmd --get-*",
+  "firewall-cmd --zone=* --list-*", "ufw status",
+  # macOS
+  "ifconfig $", "ifconfig * $", "ifconfig -a $", "route get", "route -n get",
+  "scutil --dns", "scutil --proxy", "scutil --nwi",
+  "networksetup -get*", "networksetup -list*", "pfctl -s*",
+  # --- logs ---
+  "journalctl", "dmesg",
+  "coredumpctl $", "coredumpctl list", "coredumpctl info",
+  # macOS
+  "log show", "log stream", "log stats",
+  # --- services (one verb per call, so options may come first) ---
+  # One verb per call, so options may come first (`systemctl --user status x`).
+  "systemctl $", "systemctl --user $", "systemctl --failed", "systemctl --user --failed",
+  "systemctl status", "systemctl -* status", "systemctl -* -* status",
+  "systemctl show", "systemctl -* show", "systemctl -* -* show",
+  "systemctl cat", "systemctl -* cat", "systemctl -* -* cat",
+  "systemctl list-*", "systemctl -* list-*", "systemctl -* -* list-*",
+  "systemctl is-*", "systemctl -* is-*", "systemctl -* -* is-*",
+  "systemctl get-default", "systemctl -* get-default",
+  "loginctl list-sessions", "loginctl list-users", "loginctl session-status",
+  "loginctl user-status", "loginctl show-session", "loginctl show-user",
+  "service --status-all $", "service * status $",
+  # macOS
+  "launchctl list", "launchctl print", "launchctl print-disabled", "launchctl blame",
+  # --- hardware, OS, kernel, time, locale ---
+  "lscpu", "lsmem", "lspci", "lsusb", "lsmod", "modinfo", "lshw", "dmidecode",
+  "sensors", "getconf", "lsb_release", "sysctl",
+  "hostnamectl $", "hostnamectl status",
+  "timedatectl $", "timedatectl status", "timedatectl show",
+  "timedatectl timesync-status", "timedatectl show-timesync", "timedatectl list-timezones",
+  "localectl $", "localectl status", "localectl list-*",
+  "chronyc tracking", "chronyc sources", "chronyc sourcestats", "chronyc activity",
+  "chronyc -n sources", "chronyc -n sourcestats",
+  "nvidia-smi $", "nvidia-smi -L $", "nvidia-smi -q", "nvidia-smi --query*",
+  # macOS
+  "sw_vers", "system_profiler", "pmset -g", "ioreg",
+  # --- installed packages (queries only) ---
+  "rpm -q*", "rpm -V*",
+  "dnf list", "dnf info", "dnf repoquery", "dnf provides", "dnf search",
+  "dnf repolist", "dnf history list", "dnf history info", "dnf check-update",
+  "dnf updateinfo", "dnf advisory list",
+  "yum list", "yum info", "yum provides", "yum search", "yum repolist",
+  "yum history list", "yum history info", "yum check-update",
+  "dpkg -l", "dpkg -L", "dpkg -S", "dpkg -s", "dpkg -p", "dpkg -V",
+  "dpkg --list", "dpkg --listfiles", "dpkg --search", "dpkg --status",
+  "dpkg --verify", "dpkg --print-architecture", "dpkg --get-selections",
+  "dpkg-query",
+  "apt list", "apt show", "apt policy", "apt search",
+  "apt-cache policy", "apt-cache show", "apt-cache search", "apt-cache depends",
+  "apt-cache rdepends", "apt-cache madison", "apt-cache showpkg", "apt-cache showsrc",
+  "apt-cache pkgnames", "apt-cache stats",
+  "apk info", "apk list", "apk policy", "apk search",
+  "pacman -Q*", "pacman -Si*", "pacman -Ss*",
+  "zypper info", "zypper if", "zypper search", "zypper se", "zypper repos", "zypper lr",
+  "snap list", "snap info", "flatpak list", "flatpak info",
+  "pip list", "pip show", "pip freeze", "pip3 list", "pip3 show", "pip3 freeze",
+  "python3 -m pip list", "python3 -m pip show", "python3 -m pip freeze",
+  # macOS
+  "brew list", "brew info", "brew outdated", "brew deps", "brew uses",
+  "brew leaves", "brew search", "brew config", "brew --version",
+]
+deny = [
+  # --- files: disk space, mounts, open files, archives ---
+  "fuser ... -k*", 'fuser ... -[^\-]*k*', "fuser ... --kill",
+  # tar: no extracting or creating, no programs, no remote (host:file) archives
+  "tar [xcruAd]*", 'tar [^\-]*[xcruAd]*', "tar ... -[xcruAd]*", 'tar ... -[^\-]*[xcruAd]*', "tar ... --extract", "tar ... --get",
+  "tar ... --create", "tar ... --append", "tar ... --update", "tar ... --delete",
+  "tar ... --diff", "tar ... --compare", "tar ... --concatenate", "tar ... --catenate",
+  "tar ... -I*", "tar ... --use-compress-program*", "tar ... --to-command*",
+  "tar ... --checkpoint-action*", "tar ... --info-script*", "tar ... -F*",
+  "tar ... --new-volume-script*", "tar ... --rsh-command*", "tar ... --rmt-command*",
+  "tar ... *:*",
+  # smartctl: no self-tests or settings
+  "smartctl ... -t*", "smartctl ... -s*", "smartctl ... -o*", "smartctl ... -S*",
+  "smartctl ... -X", "smartctl ... --test*", "smartctl ... --smart*",
+  "smartctl ... --offlineauto*", "smartctl ... --saveauto*", "smartctl ... --set*",
+  "smartctl ... --abort",
+  # --- permissions: owners, ACLs, attributes, SELinux, users ---
+  "lastlog ... -[CS]*", 'lastlog ... -[^\-]*[CS]*', "lastlog ... --clear",
+  "lastlog ... --set",
+  "xattr ... -[wdc]*", 'xattr ... -[^\-]*[wdc]*',
+  "codesign ... -s*", "codesign ... --sign*", "codesign ... --remove-signature",
+  "codesign ... -f", "codesign ... --force",
+  # --- processes: CPU, memory, I/O, limits ---
+  "sar ... -o*",
+  # --- network: connectivity, DNS, routes, sockets, firewall, TLS ---
+  "ping ... -f*", 'ping ... -[^\-]*f*', "ping6 ... -f*", 'ping6 ... -[^\-]*f*',
+  # ip takes abbreviated options: -b, -ba... -batch (but -br is -brief)
+  "ip ... -b", "ip ... --b", "ip ... -ba*", "ip ... --ba*", "ip ... -fo*", "ip ... --fo*", "ip ... xfrm", "ip ... exec",
+  "ip netns s*", "ip netns a*", "ip netns d*", "ip netns e*",
+  "ss ... -[KD]*", 'ss ... -[^\-]*[KD]*', "ss ... --kill", "ss ... --diag*",
+  "arp ... -[sdf]*", 'arp ... -[^\-]*[sdf]*', "arp ... --set", "arp ... --delete",
+  "arp ... --file*",
+  "nmcli ... -s*", 'nmcli ... -[^\-]*s*', "nmcli ... --show-secrets",
+  "openssl ... -out*", "openssl ... -sess_out*", "openssl ... -keylogfile*",
+  "openssl ... -msgfile*", "openssl ... -writerand*", "openssl ... -engine*",
+  "openssl ... -provider*", "openssl ... -config*",
+  # nc: connect and port checks only; no listening, running programs or
+  # unix sockets (`nc -U /var/run/docker.sock` is root on the machine)
+  "nc ... -[lekcxUo]*", 'nc ... -[^\-]*[lekcxUo]*', "nc ... --listen",
+  "nc ... --keep-open", "nc ... --exec*", "nc ... --sh-exec*", "nc ... --lua-exec*",
+  "nc ... --output*", "nc ... --hex-dump*",
+  # nft joins its arguments into one script: no second command after ';'
+  "nft ... *;*", "nft ... -f*", "nft ... --file*", "nft ... -i",
+  "nft ... --interactive",
+  # iptables: list only (-L -Z would also zero the counters)
+  "iptables ... -[ADIRFZNXPE]*", 'iptables ... -[^\-]*[ADIRFZNXPE]*',
+  "iptables ... --append*", "iptables ... --delete*", "iptables ... --insert*",
+  "iptables ... --replace*", "iptables ... --flush*", "iptables ... --zero*",
+  "iptables ... --new*", "iptables ... --policy*", "iptables ... --rename*",
+  "iptables ... --modprobe*",
+  "ip6tables ... -[ADIRFZNXPE]*", 'ip6tables ... -[^\-]*[ADIRFZNXPE]*',
+  "ip6tables ... --append*", "ip6tables ... --delete*", "ip6tables ... --insert*",
+  "ip6tables ... --replace*", "ip6tables ... --flush*", "ip6tables ... --zero*",
+  "ip6tables ... --new*", "ip6tables ... --policy*", "ip6tables ... --rename*",
+  "ip6tables ... --modprobe*",
+  "iptables-save ... -f*", "iptables-save ... --file*", "iptables-save ... -M*",
+  "iptables-save ... --modprobe*", "ip6tables-save ... -f*", "ip6tables-save ... --file*",
+  "firewall-cmd ... --add*", "firewall-cmd ... --remove*", "firewall-cmd ... --set*",
+  "firewall-cmd ... --change*", "firewall-cmd ... --new*", "firewall-cmd ... --delete*",
+  "firewall-cmd ... --load*", "firewall-cmd ... --reset*", "firewall-cmd ... --reload",
+  "firewall-cmd ... --complete-reload", "firewall-cmd ... --runtime-to-permanent",
+  "firewall-cmd ... --panic*", "firewall-cmd ... --lockdown*", "firewall-cmd ... --direct",
+  "pfctl ... -[FfeEdkKxT]*", 'pfctl ... -[^\-]*[FfeEdkKxT]*',
+  # --- logs ---
+  "journalctl ... --vacuum*", "journalctl ... --rotate", "journalctl ... --flush",
+  "journalctl ... --sync", "journalctl ... --relinquish-var",
+  "journalctl ... --smart-relinquish-var", "journalctl ... --setup-keys",
+  "journalctl ... --update-catalog", "journalctl ... --cursor-file*",
+  "dmesg ... -[cCDEn]*", 'dmesg ... -[^\-]*[cCDEn]*', "dmesg ... --clear",
+  "dmesg ... --read-clear", "dmesg ... --console*",
+  # --- services (one verb per call, so options may come first) ---
+  # Other machines and containers are not this share's business.
+  "systemctl ... -H*", "systemctl ... --host*", "systemctl ... -M*",
+  "systemctl ... --machine*",
+  # --- hardware, OS, kernel, time, locale ---
+  "lshw ... -dump*", "dmidecode ... --dump-bin*",
+  "sensors ... -s", "sensors ... --set",
+  "sysctl ... -w", "sysctl ... --write", "sysctl ... *=*", "sysctl ... -p*",
+  "sysctl ... --load*", "sysctl ... --system",
+  "chronyc ... -m",
+  "nvidia-smi ... -f*", "nvidia-smi ... --filename*", "nvidia-smi ... -r",
+  "nvidia-smi ... --gpu-reset", "nvidia-smi ... -p[ml]", "nvidia-smi ... -e*",
+  "nvidia-smi ... -c*", "nvidia-smi ... -ac*", "nvidia-smi ... -rac",
+  "nvidia-smi ... -[lr][gm]c*", "nvidia-smi ... -mig*", "nvidia-smi ... --persistence-mode*",
+  "nvidia-smi ... --power-limit*", "nvidia-smi ... --ecc-config*",
+  "nvidia-smi ... --compute-mode*", "nvidia-smi ... --applications-clocks*",
+  "nvidia-smi ... --reset-*", "nvidia-smi ... --lock-*", "nvidia-smi ... --multi-instance-gpu*",
+  # --- installed packages (queries only) ---
+  # rpm macros can run shell commands: %(cmd)
+  "rpm ... --eval*", "rpm ... -E*", "rpm ... --define*", "rpm ... -D*",
+  "rpm ... --macros*", "rpm ... --rcfile*", "rpm ... --pipe*", "rpm ... --set*",
+  "rpm ... --restore",
+  # query formats go through macro expansion too
+  "rpm ... --qf*", "rpm ... --queryformat*",
+  # options that load plugins or configuration from elsewhere
+  "dnf ... --setopt*", "dnf ... --config*", "dnf ... -c*", "dnf ... -y",
+  "dnf ... --assumeyes", "yum ... --setopt*", "yum ... --config*", "yum ... -c*",
+  "yum ... -y", "yum ... --assumeyes",
+  "apt ... -o*", "apt ... --option*", "apt ... -c*", "apt ... --config-file*",
+  "apt-cache ... -o*", "apt-cache ... --option*", "apt-cache ... -c*",
+  "apt-cache ... --config-file*",
+  "dpkg ... --*-invoke*",
+  # pacman -Siy would refresh the package databases
+  'pacman ... -[^\-]*y*', "pacman ... --refresh",
+]

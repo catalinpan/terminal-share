@@ -1,0 +1,311 @@
+# terminal-share configuration
+#
+# These built-in defaults and the built-in groups (debug, admin, containers,
+# kubernetes, terraform, toolchains, lint) are part of the binary and always
+# read first. Files are then read in this order; later ones override earlier:
+#   /etc/terminal-share/config.toml            (optional, system-wide)
+#   /etc/terminal-share/conf.d/*.toml          (alphabetical)
+#   ~/.config/terminal-share/config.toml
+#   ~/.config/terminal-share/conf.d/*.toml     (alphabetical)
+#
+# Top-level settings and keys in [limits] / [sandbox] are overridden one by one.
+# Groups add up; defining [groups.NAME] again replaces that group as a whole.
+#
+# Run `terminal-share config` to see which files were read, and
+# `terminal-share groups` to list the resulting permission groups.
+
+# Where the MCP endpoint listens. Each entry is "ADDRESS:PORT" or
+# "INTERFACE:PORT" (e.g. "docker0:7700" binds to that interface's IPv4
+# addresses; interfaces that appear later, like docker0 after Docker starts,
+# are picked up automatically). Avoid "0.0.0.0" unless the container really
+# runs on another machine.
+listen = ["127.0.0.1:7700", "docker0:7700"]
+
+# A share ends when you leave its shell, or after this long, whichever is first.
+default_ttl = "12h"
+
+# The background server exits after this long with no shares. "0" = never
+# (used by the systemd user service).
+idle_exit = "10m"
+
+# Groups used when `terminal-share share` is run without --groups.
+default_groups = ["shell-base"]
+
+# Ask before running a command no granted group allows (deny rules are still
+# final). You answer in the share's terminal with `terminal-share approve`,
+# or in `terminal-share log`. Per share: --ask / --ask=false.
+ask = false
+approval_timeout = "2m"
+
+# Send a desktop notification through the terminal (OSC 9: Ghostty, iTerm2,
+# kitty, WezTerm, ...) when the Agent asks for approval.
+notify = true
+
+# A share runs your shell inside the terminal-share server, like screen:
+# leave it with <escape_key> d (detach) and come back with
+# `terminal-share attach`. <escape_key> a sends the key itself to the shell.
+# "ctrl-a" to "ctrl-z", or "none" (then detach by closing the window).
+escape_key = "ctrl-a"
+
+# Shown in the prompt of a shared terminal so you can tell it from an
+# ordinary one: before the $ in bash, at the right end of the line in zsh
+# (your ~/.bashrc / ~/.zshrc are still used, and not changed). "" = no marker.
+# In other shells, use $TERMINAL_SHARE_ID in your own prompt.
+prompt_marker = "⇄ shared"
+
+# Typing into the shared terminal by the remote side (terminal_run). Typed
+# commands run in the shell of the shared terminal (or in an ssh session or
+# container opened there), NOT in the sandbox. The terminal is always
+# readable (read_terminal).
+#   "groups": commands the share's groups allow are typed without a question;
+#             commands not listed, shell syntax (pipes, $VAR, ;) and groups
+#             with ask = true (ssh) show an approval question (default)
+#   "ask":    every typed command shows an approval question
+#             (click, ↑/↓ + Enter, or y / n / a)
+#   "off":    no typing; the terminal is readable only
+# Deny rules always refuse. Per share: --control groups|ask|off.
+terminal_control = "groups"
+
+# Everything a shared terminal shows is saved, for `terminal-share history`,
+# in ~/.local/state/terminal-share/sessions. Older sessions are deleted
+# automatically (when the server starts, every hour, and when it stops):
+#   30   keep a session's history for 30 days after it was last written
+#   0    delete a session's history as soon as it ends
+#   -1   keep it forever
+# This does not depend on `logs`.
+history_days = 30
+
+# Log files in ~/.local/state/terminal-share: server.log (the server's own
+# messages) and audit.log (every agent action as a JSON line). Off by
+# default; they grow until you delete them. Activity is shown live in the
+# shared terminal and in `terminal-share log` either way. Takes effect when
+# the server (re)starts.
+logs = false
+
+[limits]
+timeout = "2m"              # default per-command timeout
+max_timeout = "30m"         # the most a caller may ask for
+max_output_bytes = 262144   # stdout and stderr are each cut off past this
+max_file_bytes = 2097152    # largest file read_file / write_file will handle
+
+[sandbox]
+# "auto":     Landlock on Linux, Seatbelt (sandbox-exec) on macOS. Commands
+#             can only write inside the shared folder and cannot read your
+#             home directory. Without one, a share needs --no-sandbox.
+# "landlock" / "seatbelt": require that sandbox explicitly.
+# "off":      no sandbox. Commands can touch anything your user can. Only the
+#             permission groups limit what runs. Not recommended.
+mode = "auto"
+
+# "open":       commands may connect anywhere (default).
+# "restricted": commands may only open TCP connections to the connect_ports
+#               of the granted groups (Linux 6.7+ / Landlock ABI 4, macOS).
+#               Per share: --network open|restricted.
+network = "open"
+
+# PATH used to find commands. Commands found inside the shared folder are
+# refused unless they were asked for with a path (./build.sh).
+# Default: /usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin on
+# Linux, the same plus /opt/homebrew/bin on macOS.
+# path = "/usr/local/bin:/usr/bin:/bin"
+
+# Linux (Landlock): read-only and executable locations every command may use.
+# On macOS everything outside your home directory is readable instead.
+# Your home directory is deliberately not here: commands get an empty
+# temporary HOME. /proc is limited to the command's own process, because
+# /proc/<pid>/environ of your other processes can contain secrets.
+read_paths = [
+  "/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc", "/opt", "/nix/store",
+  "/proc/self", "/sys/devices/system/cpu",
+]
+read_files = [
+  "/dev/urandom", "/dev/random",
+  "/proc/cpuinfo", "/proc/meminfo", "/proc/stat", "/proc/loadavg",
+  "/proc/uptime", "/proc/version", "/proc/filesystems",
+]
+write_files = ["/dev/null", "/dev/zero", "/dev/full"]
+
+# ---------------------------------------------------------------------------
+# Permission groups
+#
+#   allow  command patterns that may run. The first word is the program; the
+#          rest must match the start of the arguments:
+#            "ls"              ls with any arguments
+#            "docker ps"       docker ps [anything]
+#            "git log $"       exactly `git log`, nothing after it
+#            "npm run *"       * matches one argument (globs like "--out=*" too)
+#            "..."             any number of arguments (useful in deny)
+#   ask_allow     patterns that may run after you approve each one
+#   deny   patterns that are refused even if allowed (by any granted group)
+#   include       other groups this one contains
+#   ask           true: allow also asks each time (like ask_allow)
+#   env           variables copied from the terminal you share from
+#   set_env       variables to set (~ and $VARS are expanded); a variable
+#                 listed in env and set in your terminal takes precedence
+#   read_paths / write_paths   extra locations the sandbox opens
+#   unix_sockets  unix sockets commands may connect to
+#   connect_ports TCP ports commands may connect to when sandbox.network is
+#                 "restricted"
+#   reaches_outside  commands act beyond the folder; shown as a warning
+#
+# Note: a command that can run other programs (interpreters, make, npm, git
+# hooks, ...) can do anything the sandbox allows. The permission groups decide
+# what the Agent may start; the sandbox decides what any of it can touch.
+# ---------------------------------------------------------------------------
+
+# Commands a group allows are also typed into the shared terminal without a
+# question (terminal_control = "groups"). There they run in your own shell,
+# unsandboxed, wherever it is: so a read-only group must also refuse the
+# options that write files, run other programs or change the system.
+# Option clusters are covered too: '-[^\-]*o*' catches "-sSLo" and "-o*"
+# catches "-o". Patterns with a backslash are written as TOML literal
+# strings ('...'), so the backslash reaches the pattern unchanged.
+
+# Look around without changing anything: no network, no writes, nothing that
+# starts another program. Left out on purpose: env/printenv (they show
+# secrets; env runs programs), awk and sed (system(), sed's e/w commands),
+# less/more/man (shell escapes), xargs/watch/time/nohup (run programs),
+# tee, uniq and xxd (a second file argument is an output file).
+[groups.base]
+description = "Look around without changing anything: list, read, search, compare; no network"
+allow = [
+  # files
+  "ls", "pwd", "cat", "head", "tail", "wc", "file", "stat", "du", "df",
+  "tree", "find", "grep", "egrep", "fgrep", "rg",
+  # text
+  "sort", "cut", "tr", "paste", "join", "fold", "fmt", "expand", "unexpand",
+  "rev", "tac", "nl", "column", "diff", "cmp", "comm", "od", "hexdump", "strings",
+  # paths
+  "basename", "dirname", "realpath", "readlink",
+  # checksums and encodings
+  "sha256sum", "sha1sum", "sha224sum", "sha384sum", "sha512sum", "md5sum",
+  "b2sum", "cksum", "base64",
+  # structured data
+  "jq", "yq",
+  # the system
+  "echo", "printf", "date", "cal", "uname", "whoami", "id", "groups", "which",
+  "whereis", "uptime", "nproc", "arch", "locale", "tty", "seq", "sleep",
+  "true", "false", "test",
+  "hostname $", "hostname -f $", "hostname -s $", "hostname -d $",
+  "hostname -i $", "hostname -I $", "hostname -A $", "hostname --fqdn $",
+  "hostname --short $",
+  # macOS
+  "shasum", "md5",
+]
+deny = [
+  "find ... -exec", "find ... -execdir", "find ... -ok", "find ... -okdir",
+  "find ... -delete", "find ... -fprint*", "find ... -fls",
+  # write a file
+  "sort ... -o*", 'sort ... -[^\-]*o*', "sort ... --output*",
+  "tree ... -[oR]*", 'tree ... -[^\-]*[oR]*',
+  "yq ... -i*", 'yq ... -[^\-]*i*', "yq ... --inplace*",
+  "yq ... -s*", "yq ... --split-exp*",
+  "file ... -C", "file ... --compile",
+  # run another program
+  "sort ... --compress-program*",
+  "rg ... --pre", "rg ... --pre=*", "rg ... --hostname-bin*",
+  # set the clock (POSIX `date MMDDhhmm` too)
+  "date ... -s*", "date ... -us*", "date ... --set*",
+  "date [0-9]*", "date -u [0-9]*",
+]
+
+[groups.shell-base]
+description = "Look around (base) and fetch URLs with curl"
+include = ["base"]
+allow = ["curl"]
+connect_ports = [80, 443]
+# curl may fetch and print; it may not write files, read a config file or
+# upload. (`curl -T x file:///path` would write anywhere.)
+deny = [
+  "curl ... -[oODcKT]*", 'curl ... -[^\-]*[oODcKT]*',
+  "curl ... --output*", "curl ... --remote-name*", "curl ... --dump-header*",
+  "curl ... --cookie-jar*", "curl ... --config*", "curl ... --upload-file*",
+  "curl ... --trace*", "curl ... --stderr*", "curl ... --etag-save*",
+  "curl ... --hsts*", "curl ... --alt-svc*", "curl ... --libcurl*",
+]
+
+[groups.files]
+description = "Change files with standard tools: mkdir, cp, mv, rm, touch, chmod, tar"
+allow = [
+  "mkdir", "touch", "cp", "mv", "rm", "rmdir", "ln", "chmod",
+  "tar", "gzip", "gunzip", "zip", "unzip", "patch",
+]
+
+[groups.git]
+description = "Local git: status, diff, log, add, commit, branches (no push/fetch)"
+allow = [
+  "git status", "git diff", "git log", "git show", "git blame", "git grep",
+  "git ls-files", "git rev-parse", "git describe", "git shortlog",
+  "git branch", "git switch", "git checkout", "git restore", "git add",
+  "git rm", "git mv", "git commit", "git stash", "git tag", "git reset",
+  "git merge", "git rebase", "git cherry-pick", "git init",
+]
+deny = ["git ... --exec*", "git ... -x", "git ... --upload-pack*", "git ... --receive-pack*"]
+read_paths = ["~/.gitconfig", "~/.config/git"]
+set_env = { GIT_CONFIG_GLOBAL = "~/.gitconfig" }
+env = ["GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"]
+
+[groups.docker]
+description = "Inspect and run the project's containers (docker / docker compose)"
+reaches_outside = true
+allow = [
+  "docker ps", "docker images", "docker logs", "docker inspect", "docker top",
+  "docker stats --no-stream", "docker version", "docker info",
+  "docker start", "docker stop", "docker restart",
+  "docker compose ps", "docker compose logs", "docker compose config",
+  "docker compose up", "docker compose down", "docker compose build",
+  "docker compose restart", "docker compose stop", "docker compose start",
+  "docker compose pull", "docker compose exec",
+  "docker-compose ps", "docker-compose logs", "docker-compose config",
+  "docker-compose up", "docker-compose down", "docker-compose build",
+  "docker-compose restart", "docker-compose stop", "docker-compose start",
+  "docker-compose pull", "docker-compose exec",
+]
+deny = ["docker ... --privileged", "docker ... -H*", "docker ... --host*", "docker ... --context*"]
+env = ["DOCKER_HOST", "DOCKER_CONTEXT", "COMPOSE_PROJECT_NAME", "COMPOSE_FILE"]
+unix_sockets = [
+  "/var/run/docker.sock", "/run/docker.sock",
+  "$XDG_RUNTIME_DIR/docker.sock", "$XDG_RUNTIME_DIR/podman/podman.sock",
+  "~/.docker/run/docker.sock",
+]
+
+# ssh to other machines from the shared terminal: The Agent types `ssh HOST`
+# there (terminal_run), then works in that session like you would. It uses
+# your own ssh setup (keys, agent, known_hosts) because it is your shell.
+# ask = true: each ssh command needs your approval even with
+# terminal_control = "groups". Port forwarding is refused.
+[groups.ssh]
+description = "ssh HOST from the shared terminal (terminal_run); each needs your approval"
+reaches_outside = true
+ask = true
+allow = ["ssh"]
+deny = ["ssh ... -L*", "ssh ... -R*", "ssh ... -D*", "ssh ... -W*", "ssh ... -w*"]
+
+[groups.make]
+description = "Run make targets (make can run any command in the Makefile)"
+allow = ["make"]
+
+[groups.go]
+description = "Go toolchain: build, test, vet, fmt, mod, run"
+allow = ["go build", "go test", "go vet", "go fmt", "gofmt", "go mod", "go run", "go version", "go env", "go list", "go generate"]
+env = ["GOPATH", "GOMODCACHE", "GOFLAGS", "GOPROXY", "GOPRIVATE", "CGO_ENABLED", "GOTOOLCHAIN"]
+# Reuse your module and build caches instead of downloading into a fresh HOME.
+set_env = { GOPATH = "~/go", GOCACHE = "~/.cache/go-build" }
+write_paths = ["$GOPATH/pkg/mod", "$GOMODCACHE", "~/go/pkg/mod", "~/.cache/go-build"]
+connect_ports = [443]
+
+[groups.node]
+description = "Node.js: node, npm, npx, pnpm, yarn (package scripts run arbitrary code)"
+allow = ["node", "npm", "npx", "pnpm", "yarn", "tsc"]
+env = ["NODE_ENV", "NPM_CONFIG_REGISTRY"]
+connect_ports = [443]
+
+[groups.python]
+description = "Python: python3, pip, uv, pytest (runs arbitrary code)"
+allow = ["python", "python3", "pip", "pip3", "uv", "pytest"]
+env = ["VIRTUAL_ENV"]
+connect_ports = [443]
+
+[groups.dev]
+description = "Everyday development: shell-base + files + git + make"
+include = ["shell-base", "files", "git", "make"]

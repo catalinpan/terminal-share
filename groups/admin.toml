@@ -1,0 +1,53 @@
+# terminal-share built-in group: admin
+#
+# debug (look around without asking), plus actions that change things:
+# signal processes, start/stop/restart services, attach tracers and
+# debuggers, capture network traffic. Every action waits for your approval in
+# the shared terminal (or `terminal-share approve`), even when
+# terminal_control = "groups"; the question shows the exact command line.
+#
+#   terminal-share share -g admin
+#
+# Deny rules still refuse the options that would run other programs
+# (strace -o '|cmd', tcpdump -z, tshark -X).
+
+[groups.admin]
+description = "Administer a machine: debug, plus kill, restart services, trace, capture traffic (each action asks)"
+reaches_outside = true
+# debug brings the systemd paths and sockets, and refuses systemctl -H/-M.
+include = ["debug"]
+ask_allow = [
+  # --- processes: signal, reprioritise ---
+  "kill", "pkill", "killall", "renice", "ionice -c", "ionice -n", "ionice -p",
+  # --- services: start, stop, restart, reload ---
+  "systemctl start", "systemctl -* start",
+  "systemctl stop", "systemctl -* stop",
+  "systemctl restart", "systemctl -* restart",
+  "systemctl try-restart", "systemctl -* try-restart",
+  "systemctl reload", "systemctl -* reload",
+  "systemctl reload-or-restart", "systemctl -* reload-or-restart",
+  "systemctl reset-failed", "systemctl -* reset-failed",
+  "systemctl daemon-reload $", "systemctl --user daemon-reload $",
+  "service * start $", "service * stop $", "service * restart $", "service * reload $",
+  # macOS
+  "launchctl kickstart", "launchctl start", "launchctl stop",
+  # --- tracers and debuggers (they can read process memory) ---
+  "strace", "ltrace",
+  "gdb -p", "gdb --pid", "gdb -batch", "gdb --batch", "gdb -q",
+  "perf stat", "perf top", "perf record", "perf report", "perf trace",
+  "py-spy dump", "py-spy top", "eu-stack",
+  # macOS
+  "sample",
+  # --- network capture (sees all traffic on the machine) ---
+  "tcpdump", "tshark",
+]
+deny = [
+  # --- tracers and debuggers (they can read process memory) ---
+  # strace -o '|cmd' pipes its output into a command.
+  "strace ... -o*", "strace ... --output*",
+  "ltrace ... -o*", "ltrace ... --output*",
+  "perf ... -o*", "perf ... --output*",
+  # --- network capture (sees all traffic on the machine) ---
+  # tcpdump -z runs a program on each saved file; tshark -X loads Lua scripts.
+  "tcpdump ... -z*", "tshark ... -X*",
+]

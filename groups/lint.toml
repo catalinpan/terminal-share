@@ -1,0 +1,15 @@
+# terminal-share built-in group: lint
+#
+# Shell, YAML, Dockerfile, GitHub Actions, Python and Go linters.
+#
+#   terminal-share share -g lint
+
+[groups.lint]
+description = "Linters: shellcheck, yamllint, hadolint, actionlint, ruff, golangci-lint"
+allow = [
+  "shellcheck", "yamllint", "hadolint", "actionlint", "editorconfig-checker",
+  "ruff check", "ruff format --check", "golangci-lint run",
+]
+# actionlint runs whatever these options name
+# (Go flags: -shellcheck=x and --shellcheck=x alike)
+deny = ["actionlint ... -*shellcheck*", "actionlint ... -*pyflakes*"]

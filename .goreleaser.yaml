@@ -1,0 +1,43 @@
+# Builds every release artifact: the bare binary per OS/CPU, and
+# checksums.txt. No archives, no distro packages.
+# CI runs it in snapshot mode on each push; the release workflow runs it for
+# real when a v* tag is pushed.
+#   local check:     goreleaser check
+#   local build:     goreleaser release --snapshot --clean   (output in dist/)
+version: 2
+project_name: terminal-share
+
+before:
+  hooks:
+    - go mod tidy -diff
+
+builds:
+  - main: ./cmd/terminal-share
+    binary: terminal-share
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Version }}"]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  # The bare binary, named without the version so the latest release can be
+  # fetched directly: releases/latest/download/terminal-share_linux_amd64
+  - formats: [binary]
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: checksums.txt
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next+{{ .ShortCommit }}"
+
+release:
+  # v1.2.0-rc.1 and similar tags are published as pre-releases.
+  prerelease: auto
+
+changelog:
+  sort: asc
+  filters:
+    exclude: ["^docs:", "^test:", "^ci:", "^chore\\(deps\\)"]

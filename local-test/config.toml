@@ -1,0 +1,46 @@
+# Example config for trying terminal-share locally:
+#
+#   ./bin/terminal-share share --config ./local-test/config.toml
+#
+# With --config, terminal-share reads the built-in defaults and then this
+# file only (/etc/terminal-share and ~/.config/terminal-share are ignored).
+# Anything set here overrides the default; a [groups.NAME] table replaces the
+# built-in group of the same name. `terminal-share config --default` prints
+# every built-in setting and group.
+
+# Where the Agent connects. 127.0.0.1 is enough for the local mcp-client and for
+# The Agent on this machine; docker0 lets a container reach the host (it is
+# skipped, and retried, while the interface does not exist).
+listen = ["127.0.0.1:7700", "docker0:7700"]
+
+# Groups granted when `share` is run without -g.
+default_groups = ["demo"]
+
+default_ttl = "2h"
+
+# Stop the background server 2 minutes after the last share ends, so config
+# changes to `listen` take effect quickly while testing.
+idle_exit = "2m"
+
+# Ask before running commands no granted group allows (or pass --ask).
+ask = false
+approval_timeout = "2m"
+
+[limits]
+timeout = "30s"
+
+# A small group to see allow and deny rules at work. Try:
+#   run command='ls -la'             allowed (from shell-base)
+#   run command='touch notes.txt'    allowed
+#   run command='git status'         allowed (only status, log and diff)
+#   run command='git push'           denied by a rule
+#   run command='rm notes.txt'       denied by a rule
+#   run command='python3 -V'         not allowed (no group grants it;
+#                                    with --ask you are asked instead)
+#   run command='ls /home'           allowed to start, but the sandbox stops
+#                                    it reading outside the shared folder
+[groups.demo]
+description = "look around, create files, a few git commands; never rm or push"
+include = ["shell-base"]     # a built-in group: ls, cat, grep, find, curl, ...
+allow = ["touch", "mkdir", "git status", "git log", "git diff"]
+deny = ["rm", "git push"]
