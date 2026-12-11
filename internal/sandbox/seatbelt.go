@@ -34,8 +34,8 @@ func PrivateDirs() []string {
 // SeatbeltProfile builds the macOS sandbox profile for a command. It is plain
 // string generation (no build tag) so it can be tested anywhere.
 //
-// In Seatbelt profiles the last matching rule wins, so the profile starts
-// permissive and narrows down:
+// In Seatbelt profiles the last matching rule for the same operations wins,
+// so the profile starts permissive and narrows down:
 //
 //   - writes: denied everywhere except the shared folder, the private
 //     temporary directory and the configured write paths;
@@ -56,10 +56,12 @@ func SeatbeltProfile(s Spec) string {
 	}
 
 	if f := filters(s.DenyRead); f != "" {
-		b.WriteString("(deny file-read-data file-read-xattr " + f + ")\n")
+		b.WriteString("(deny " + readOps + " " + f + ")\n")
 	}
 	if f := filters(append(append([]string{}, s.ReadPaths...), s.WritePaths...)); f != "" {
-		b.WriteString("(allow file-read* " + f + ")\n")
+		// The same operations as the deny: a wildcard allow (file-read*) does
+		// not override a deny of a specific operation, whatever the order.
+		b.WriteString("(allow " + readOps + " " + f + ")\n")
 	}
 
 	b.WriteString("(deny network-outbound)\n")
@@ -82,6 +84,11 @@ func SeatbeltProfile(s Spec) string {
 	}
 	return b.String()
 }
+
+// readOps are the read operations hidden in the private directories and
+// opened again for the configured paths. Deny and allow must name the same
+// operations: Seatbelt lets a later rule override an earlier one only then.
+const readOps = "file-read-data file-read-xattr"
 
 // filters turns paths into (subpath ...) filters, adding the symlink-resolved
 // form (Seatbelt matches real paths: /tmp is /private/tmp on macOS).

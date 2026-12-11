@@ -21,7 +21,7 @@ func TestSeatbeltProfile(t *testing.T) {
 		"(deny file-write*)",
 		`(allow file-write* (subpath "/work/proj") (subpath "/tmp/ts session")`,
 		`(deny file-read-data file-read-xattr (subpath "/Users/me"))`,
-		`(allow file-read* (subpath "/Users/me/.gitconfig") (subpath "/work/proj")`,
+		`(allow file-read-data file-read-xattr (subpath "/Users/me/.gitconfig") (subpath "/work/proj")`,
 		"(deny network-outbound)",
 		`(allow network-outbound (remote tcp "*:443"))`,
 		`(remote unix-socket (path-literal "/private/var/run/mDNSResponder"))`,
