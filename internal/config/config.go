@@ -105,6 +105,7 @@ type Config struct {
 	IdleExit        Duration         `toml:"idle_exit"`
 	DefaultGroups   []string         `toml:"default_groups"`
 	Ask             bool             `toml:"ask"`
+	AutoApprove     bool             `toml:"auto_approve"`
 	ApprovalTimeout Duration         `toml:"approval_timeout"`
 	Notify          bool             `toml:"notify"`
 	EscapeKey       string           `toml:"escape_key"`

@@ -205,7 +205,7 @@ func (s *Session) close(reason string) {
 func (s *Session) Info(endpoints []string) proto.SessionInfo {
 	return proto.SessionInfo{
 		ID: s.ID, Root: s.spec().Root, Groups: s.spec().Groups, ReadOnly: s.spec().ReadOnly,
-		Ask: s.spec().Ask, Sandbox: s.spec().SandboxMode, Network: s.spec().Network, Control: s.spec().Control,
+		Ask: s.spec().Ask, AutoApprove: s.spec().AutoApprove, Sandbox: s.spec().SandboxMode, Network: s.spec().Network, Control: s.spec().Control,
 		Created: s.Created, Expires: s.Expires,
 		Commands: s.commands.Load(), FileOps: s.fileOps.Load(), Denied: s.denied.Load(),
 		Endpoints: endpoints, Warnings: s.Warnings,

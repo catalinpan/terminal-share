@@ -32,7 +32,12 @@ Answer: click an option, ↑/↓ + Enter, 1-3, y / a / n. Esc or Ctrl-C = No.
 Keys during the first half second are ignored. The keys are handled by
 terminal-share, so answers also work inside ssh sessions.
 Other terminals: terminal-share pending · approve [--always] · deny.
-No answer within approval_timeout (default 2m) = declined.`)},
+No answer within approval_timeout (default 2m) = declined.
+
+No questions at all: terminal-share share --auto-approve (or auto_approve =
+true in the config). Everything that would ask runs. Deny rules still refuse
+plain command lines, but not inside pipes, && or bash -c: the remote side
+effectively has your account. Fixed when the share starts.`)},
 		{"Typing into this terminal", static(`terminal_run types commands at the prompt of this terminal, as if typed
 here, wherever the terminal is (including ssh sessions). Not sandboxed.
 
@@ -95,6 +100,9 @@ func thisShareHelp() string {
 			}
 			fmt.Fprintf(&b, "root   %s\ngroups %s\naccess %s · sandbox %s · network %s · typing %s\n",
 				s.Root, strings.Join(s.Groups, ", "), access, s.Sandbox, s.Network, s.Control)
+			if s.AutoApprove {
+				b.WriteString("auto-approve on: nothing asks\n")
+			}
 			if !s.Expires.IsZero() {
 				fmt.Fprintf(&b, "expiry %s\n", s.Expires.Format("2006-01-02 15:04"))
 			}

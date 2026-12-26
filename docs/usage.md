@@ -43,6 +43,7 @@ Other details:
 | &nbsp;&nbsp;`-g, --groups a,b` | Use these groups instead of `default_groups` |
 | &nbsp;&nbsp;`-g +a,b` | Use `default_groups` plus these groups |
 | &nbsp;&nbsp;`--ask` | Ask before running commands no group allows |
+| &nbsp;&nbsp;`--auto-approve` | Run what would ask without asking; `deny` rules still apply to plain command lines |
 | &nbsp;&nbsp;`--control groups\|ask\|off` | What the agent may type into the terminal (default `terminal_control`) |
 | &nbsp;&nbsp;`--read-only` | Read only; no changes to files |
 | &nbsp;&nbsp;`--network restricted` | Only the groups' `connect_ports` are reachable |
@@ -86,6 +87,7 @@ The question appears in the shared shell:
 - **Answer elsewhere:** `terminal-share approve [--always]` / `deny`, `terminal-share log`, or `share --watch`.
 - **Notifications:** a desktop notification is sent (OSC 9: Ghostty, iTerm2, kitty, WezTerm). Set `notify = false` to turn it off.
 - **Deny rules are final:** a matching command is refused without a question.
+- **No questions:** `share --auto-approve` (or `auto_approve = true`) answers yes to all of them. Deny rules cannot see inside pipes or `bash -c`, so this gives the agent your account.
 
 ## The background server
 

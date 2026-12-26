@@ -15,7 +15,8 @@ import (
 // was built from (ShareSpec.Reload). When they change, its rules (allowed
 // and denied commands, paths, sockets, ports, environment, limits) are
 // rebuilt and swapped in while it runs. What was chosen on the command line
-// (folder, read-only, --control, --network, --ask, expiry) stays.
+// (folder, read-only, --control, --network, --ask, --auto-approve,
+// expiry) stays.
 
 const configPoll = 2 * time.Second
 
@@ -104,6 +105,7 @@ func rebuild(old *proto.ShareSpec, env config.Env) (*proto.ShareSpec, error) {
 	// Chosen when the share started; a reload does not change them.
 	spec.SandboxMode, spec.ReadOnly, spec.TTL = old.SandboxMode, old.ReadOnly, old.TTL
 	spec.Ask, spec.Network, spec.Control = old.Ask, old.Network, old.Control
+	spec.AutoApprove = old.AutoApprove
 	return spec, nil
 }
 

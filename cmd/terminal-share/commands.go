@@ -170,7 +170,9 @@ func cmdStatus(args []string) error {
 			exp = " · expires " + s.Expires.Format("15:04")
 		}
 		extra := ""
-		if s.Ask {
+		if s.AutoApprove {
+			extra += " · auto-approve"
+		} else if s.Ask {
 			extra += " · ask"
 		}
 		if s.Network == "restricted" {

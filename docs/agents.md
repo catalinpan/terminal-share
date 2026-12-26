@@ -43,4 +43,6 @@ Typed commands run in the real shell, **not in the sandbox**. `terminal_control`
 | `ask` | Every typed command asks |
 | `off` | The terminal is readable only |
 
+With `--auto-approve`, none of these ask; see [usage.md](usage.md#approvals).
+
 The agent never types while the owner is mid-line, or when the terminal is not at a prompt. Passwords are left to the owner.

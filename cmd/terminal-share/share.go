@@ -32,6 +32,7 @@ func cmdShare(args []string) error {
 	ttl := fs.Duration("ttl", cfg.DefaultTTL.Duration, "end the share after this long")
 	watch := fs.Bool("watch", false, "show activity (and approval prompts) here instead of opening a shell; Ctrl-C ends the share")
 	ask := fs.Bool("ask", cfg.Ask, "ask before running commands no granted group allows")
+	autoApprove := fs.Bool("auto-approve", cfg.AutoApprove, "answer yes to every approval question; deny rules still apply")
 	network := fs.String("network", cfg.Sandbox.Network, "open, or restricted to the groups' connect_ports")
 	control := fs.String("control", cfg.TerminalControl, "typing into this terminal by the remote side: groups (allowed commands without approval; default), ask (approval for every command) or off")
 	detach := fs.Bool("detach", false, "start the shared terminal in the background (attach later with `terminal-share attach`)")
@@ -80,7 +81,7 @@ func cmdShare(args []string) error {
 		return err
 	}
 	opts := proto.ShareOptions{
-		ReadOnly: *readOnly, TTL: *ttl, Ask: *ask, Network: *network, SandboxMode: mode, Control: *control,
+		ReadOnly: *readOnly, TTL: *ttl, Ask: *ask, AutoApprove: *autoApprove, Network: *network, SandboxMode: mode, Control: *control,
 	}
 	spec := proto.BuildSpec(cfg, res, root, opts)
 	// The server rebuilds the rules from these when the config files change.
@@ -151,10 +152,12 @@ func writeBanner(w io.Writer, info *proto.SessionInfo, res *config.Resolved, mod
 		access = append(access, "expires "+info.Expires.Format("15:04"))
 	}
 	row("access", strings.Join(access, " · "))
-	if info.Ask {
+	if info.AutoApprove {
+		row("warning", red("AUTO-APPROVE: every command that would ask runs without asking"))
+	} else if info.Ask {
 		row("run", "commands outside the groups require approval")
 	}
-	if mode != "watch" {
+	if mode != "watch" && !(info.AutoApprove && info.Control != "off") {
 		switch info.Control {
 		case "ask":
 			row("typing", "each command requires approval")

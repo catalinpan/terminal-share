@@ -18,13 +18,17 @@ var version = "dev"
 const usage = `terminal-share - shared terminals and folders for agents, tools and people, limited to granted commands
 
 Usage:
-  terminal-share share [-g groups] [--ask] [--read-only] [--network restricted]
-                     [--ttl 2h] [-d] [--watch] [--no-sandbox] [DIR]
+  terminal-share share [-g groups] [--ask] [--auto-approve] [--read-only]
+                     [--network restricted] [--ttl 2h] [-d] [--watch] [--no-sandbox] [DIR]
         Share DIR (default: current directory) in a new shell, like screen.
         Remote commands and their output appear in it as they run; local
         typing continues as usual. Ctrl-A d detaches; shell and link remain
         until exit. -d: start detached. --watch: no shell, activity only;
         Ctrl-C ends the share.
+        --ask: ask about commands no group allows, instead of refusing them.
+        --auto-approve: run everything that would ask without asking. Deny
+        rules cannot see inside pipes or bash -c, so this gives the remote
+        side your account.
   terminal-share connect LINK [--url URL]
         Interactive client for a shared terminal (for people).
   terminal-share attach [ID]   Reattach to a shared terminal (like screen -r).

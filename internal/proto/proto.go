@@ -69,6 +69,7 @@ type ShareSpec struct {
 	ReadOnly        bool                    `json:"read_only"`
 	TTL             time.Duration           `json:"ttl"`
 	Ask             bool                    `json:"ask"`
+	AutoApprove     bool                    `json:"auto_approve,omitempty"`
 	ApprovalTimeout time.Duration           `json:"approval_timeout"`
 	Limits          config.Limits           `json:"limits"`
 	SandboxMode     string                  `json:"sandbox_mode"` // landlock, seatbelt, off (resolved, never auto)
@@ -95,22 +96,24 @@ type ReloadInfo struct {
 }
 
 type SessionInfo struct {
-	ID        string    `json:"id"`
-	Link      string    `json:"link,omitempty"` // only sent to the CLI that opened it
-	Root      string    `json:"root"`
-	Groups    []string  `json:"groups"`
-	ReadOnly  bool      `json:"read_only"`
-	Ask       bool      `json:"ask"`
-	Sandbox   string    `json:"sandbox"`
-	Network   string    `json:"network"`
-	Control   string    `json:"control,omitempty"`
-	Created   time.Time `json:"created"`
-	Expires   time.Time `json:"expires"`
-	Commands  int64     `json:"commands"`
-	FileOps   int64     `json:"file_ops"`
-	Denied    int64     `json:"denied"`
-	Endpoints []string  `json:"endpoints,omitempty"`
-	Warnings  []string  `json:"warnings,omitempty"`
+	ID       string   `json:"id"`
+	Link     string   `json:"link,omitempty"` // only sent to the CLI that opened it
+	Root     string   `json:"root"`
+	Groups   []string `json:"groups"`
+	ReadOnly bool     `json:"read_only"`
+	Ask      bool     `json:"ask"`
+	// AutoApprove: every approval question is answered yes.
+	AutoApprove bool      `json:"auto_approve,omitempty"`
+	Sandbox     string    `json:"sandbox"`
+	Network     string    `json:"network"`
+	Control     string    `json:"control,omitempty"`
+	Created     time.Time `json:"created"`
+	Expires     time.Time `json:"expires"`
+	Commands    int64     `json:"commands"`
+	FileOps     int64     `json:"file_ops"`
+	Denied      int64     `json:"denied"`
+	Endpoints   []string  `json:"endpoints,omitempty"`
+	Warnings    []string  `json:"warnings,omitempty"`
 	// Shares with a hosted shell (the default): how many terminals are
 	// attached, and whether the share has ended while the shell runs on.
 	Terminal   bool `json:"terminal,omitempty"`
@@ -182,6 +185,7 @@ type ShareOptions struct {
 	ReadOnly    bool
 	TTL         time.Duration
 	Ask         bool
+	AutoApprove bool
 	Network     string // open, restricted
 	SandboxMode string // landlock, seatbelt, off (already resolved)
 	Control     string // off, ask, groups: typing into the shared terminal by the remote side
@@ -222,7 +226,7 @@ func BuildSpecWith(cfg *config.Config, res *config.Resolved, root string, o Shar
 	return &ShareSpec{
 		Root: root, Groups: res.Names, GroupInfo: res.Groups,
 		Allow: res.Allow, AskAllow: res.AskAllow, Deny: res.Deny, ReachesOutside: res.ReachesOutside,
-		Env: env, ReadOnly: o.ReadOnly, TTL: o.TTL, Ask: o.Ask, Notify: cfg.Notify,
+		Env: env, ReadOnly: o.ReadOnly, TTL: o.TTL, Ask: o.Ask, AutoApprove: o.AutoApprove, Notify: cfg.Notify,
 		ApprovalTimeout: cfg.ApprovalTimeout.Duration, Limits: cfg.Limits,
 		SandboxMode: o.SandboxMode, Network: o.Network, Control: o.Control, ConnectPorts: res.ConnectPorts,
 		Path: path, ReadPaths: read, WritePaths: write,

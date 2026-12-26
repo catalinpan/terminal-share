@@ -37,6 +37,12 @@ default_groups = ["shell-base"]
 ask = false
 approval_timeout = "2m"
 
+# Answer yes to every approval question: commands no group allows, ask_allow
+# and ask = true groups, and anything typed with shell syntax. Deny rules
+# still refuse plain command lines, but cannot see inside pipes or bash -c, so
+# this gives the remote side your account. Per share: --auto-approve.
+auto_approve = false
+
 # Send a desktop notification through the terminal (OSC 9: Ghostty, iTerm2,
 # kitty, WezTerm, ...) when the Agent asks for approval.
 notify = true

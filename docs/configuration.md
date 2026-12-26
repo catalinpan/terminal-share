@@ -16,6 +16,7 @@ No config file is required. The built-in defaults and groups are part of the bin
 - **Groups:** added to the built-in groups. A `[groups.NAME]` with an existing name replaces that group entirely. To extend a group, `include` it in a new one.
 - **Unknown keys and malformed patterns:** errors.
 - **`--config FILE`** (any command): the built-ins plus `FILE` only. The server it starts uses the same file.
+- **Auto-approve:** nothing asks. `deny` rules still refuse plain command lines, but cannot see inside pipes, `&&` or `bash -c`, so treat it as giving the remote side your account. It is fixed when the share starts.
 - **Live reload:** running shares reload groups, rules, paths, environment and limits within 2 seconds of a change. A broken file keeps the previous rules. The folder, link, expiry and command-line options stay.
 - **Inspect:** `terminal-share config` (files read, effective settings), `terminal-share config --default` (built-in config and groups), `terminal-share groups` (groups by source).
 
@@ -28,6 +29,7 @@ No config file is required. The built-in defaults and groups are part of the bin
 | `default_ttl` | `"12h"` | Maximum share lifetime |
 | `idle_exit` | `"10m"` | Server exits after this long without shares; `"0"` never |
 | `ask` | `false` | Ask before commands no group allows (`--ask`) |
+| `auto_approve` | `false` | Answer yes to every approval question (`--auto-approve`); see below |
 | `approval_timeout` | `"2m"` | How long an approval waits |
 | `notify` | `true` | Desktop notification on approval requests |
 | `terminal_control` | `"groups"` | `groups`, `ask` or `off` (see [agents.md](agents.md#typing-into-the-terminal-terminal_run)) |

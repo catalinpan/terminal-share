@@ -64,11 +64,24 @@ Agent actions appear in your shell as they happen, and you keep typing in it. `C
 
 ## Safety in brief
 
-- The agent runs only the commands its [permission groups](docs/groups.md) allow; with `--ask`, anything else waits for your approval.
+- The agent runs only the commands its [permission groups](docs/groups.md) allow; with `--ask`, anything else waits for your approval (with `--auto-approve`, it runs without asking).
 - Commands run without a shell, in a sandbox (Landlock on Linux, Seatbelt on macOS) that can write only inside the shared folder.
 - Commands the agent types into the terminal itself are **not** sandboxed; by default only group-allowed ones run without a question.
 
 Details and caveats: [docs/security.md](docs/security.md).
+
+## Approvals: ask, or auto-approve
+
+| Start the share with | A command no group allows |
+|---|---|
+| `terminal-share share -g dev` | is refused by `run`; typed into the terminal, it asks |
+| `terminal-share share -g dev --ask` | asks |
+| `terminal-share share -g dev --auto-approve` | runs without asking |
+
+`--auto-approve` also answers yes to `ask_allow` and `ask = true` groups (such as `ssh`), and to typed commands with shell syntax (pipes, `&&`, `$VAR`). To make it the default, set `auto_approve = true` at the top of a config file, above any `[groups.*]` table. It is fixed when the share starts, and the share shows a warning.
+
+> [!CAUTION]
+> With auto-approve, the agent effectively has your user account. `deny` rules refuse plain command lines such as `rm file`, but not `ls && rm file` or `bash -c 'rm file'`, and typed commands are not sandboxed. Use it only with an agent you trust with your own shell. `--control off` stops it typing into the terminal.
 
 ## Documentation
 

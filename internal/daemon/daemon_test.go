@@ -329,6 +329,20 @@ func TestApprovals(t *testing.T) {
 	}
 }
 
+func TestAutoApprove(t *testing.T) {
+	h := newHarnessWith(t, []string{"shell-base"}, proto.ShareOptions{AutoApprove: true})
+	// Not in the groups: runs without a question.
+	h.ok("run", map[string]any{"command": "mkdir made"}, "exit code: 0")
+	if _, err := os.Stat(filepath.Join(h.root, "made")); err != nil {
+		t.Error("auto-approved mkdir did not run")
+	}
+	// Deny rules are still final.
+	h.fails("run", map[string]any{"command": "find . -delete"}, "denied by rule")
+	if p := h.d.pendingApprovals(""); len(p) != 0 {
+		t.Errorf("unexpected pending requests: %v", p)
+	}
+}
+
 func TestApprovalTimeout(t *testing.T) {
 	h := newHarnessWith(t, []string{"shell-base"}, proto.ShareOptions{Ask: true})
 	s := h.d.lookup(ParseLink(h.link))

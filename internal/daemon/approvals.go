@@ -26,6 +26,14 @@ var errNoAnswer = errors.New("no answer")
 // ask blocks until the user answers, the request times out, the call is
 // cancelled or the share ends. It returns "once", "always" or "deny".
 func (d *Daemon) ask(ctx context.Context, s *Session, who string, argv []string, cwd string) (string, error) {
+	if s.spec().AutoApprove {
+		summary := strings.Join(argv, " ")
+		if cwd != "." {
+			summary += "   (in " + cwd + ")"
+		}
+		d.emit(s, proto.Event{Kind: "approved", Summary: summary + "  (auto)", Who: who})
+		return "once", nil
+	}
 	b := make([]byte, 2)
 	_, _ = rand.Read(b)
 	a := &approval{ID: hex.EncodeToString(b), session: s, answer: make(chan string, 1)}

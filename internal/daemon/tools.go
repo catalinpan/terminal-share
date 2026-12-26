@@ -191,7 +191,9 @@ func (d *Daemon) toolShareInfo(_ context.Context, req *mcp.CallToolRequest, in s
 			fmt.Fprintf(&b, "  %s\n", r.Source)
 		}
 	}
-	if s.spec().Ask {
+	if s.spec().AutoApprove {
+		b.WriteString("\nAuto-approve is on: commands that would need approval run without asking. Always refused rules still apply.\n")
+	} else if s.spec().Ask {
 		b.WriteString("\nOther commands: each requires approval (the call waits for the answer, up to " +
 			s.spec().ApprovalTimeout.String() + "). Prefer the allowed commands.\n")
 	}
@@ -250,7 +252,7 @@ func (d *Daemon) toolRun(ctx context.Context, req *mcp.CallToolRequest, in runIn
 	shown := strings.Join(argv, " ")
 	policyErr := s.policy().Check(argv)
 	var notAllowed *policy.NotAllowedError
-	askable := s.spec().Ask || s.isApproved(argv) || s.askPolicy().Check(argv) == nil
+	askable := s.spec().Ask || s.spec().AutoApprove || s.isApproved(argv) || s.askPolicy().Check(argv) == nil
 	if policyErr != nil && !(errors.As(policyErr, &notAllowed) && askable) {
 		s.denied.Add(1)
 		d.emitSimple(s, who, "denied", shown, nil, 0)
